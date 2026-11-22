@@ -82,7 +82,7 @@ export const servicePages: Record<string, ServicePage> = {
     trust: [{ icon: 'user', text: 'Asesor de tu carrera' }, { icon: 'list', text: 'Del tema a la sustentación' }, { icon: 'document', text: 'Originalidad con Turnitin' }],
     introAlt: 'Asesoría de tesis de pregrado, licenciatura y grado',
     intro: [
-      'La tesis es el último paso para tu título, y no tienes que darlo solo. Te acompañamos en Lima, a nivel nacional y online: del tema y la metodología (cualitativa, cuantitativa o mixta) a la redacción, la revisión con Turnitin y la sustentación.',
+      'La tesis es el último paso para tu título, y no tienes que darlo solo. Te acompañamos en Lima, a nivel nacional y online: del tema y la metodología (cualitativa, cuantitativa o mixta) a la revisión de originalidad con Turnitin y la preparación de tu sustentación. Tú escribes tu tesis; nosotros te orientamos en cada etapa.',
     ],
     sections: [
       {
@@ -108,11 +108,11 @@ export const servicePages: Record<string, ServicePage> = {
         id: 'incluye',
         title: '¿Qué incluye nuestra asesoría integral de tesis de pregrado?',
         points: [
-          { id: 'proyecto', image: proyectoImg, imageAlt: 'Desarrollo de tu proyecto de tesis', title: 'Desarrollo de tu proyecto de tesis', text: 'Del tema a la estructura: problema, objetivos, justificación, marco teórico y diseño metodológico, según tu universidad.' },
-          { image: informeImg, imageAlt: 'Redacción del informe final y análisis de datos', title: 'Redacción del informe final y análisis de datos', text: 'Revisamos tu redacción capítulo por capítulo y te apoyamos en el análisis de datos con software especializado.' },
-          { image: observacionesImg, imageAlt: 'Levantamiento de observaciones y correcciones', title: 'Levantamiento de observaciones y correcciones', text: '¿Te observaron la tesis? Te explicamos cada observación y te guiamos en las correcciones.' },
+          { id: 'proyecto', image: proyectoImg, imageAlt: 'Asesoría para tu proyecto de tesis', title: 'Asesoría para tu proyecto de tesis', text: 'Te orientamos para definir el problema, los objetivos, la justificación, el marco teórico y el diseño metodológico, según tu universidad.' },
+          { image: informeImg, imageAlt: 'Asesoría metodológica y análisis de datos', title: 'Asesoría metodológica y análisis de datos', text: 'Revisamos contigo cada capítulo que escribes y te orientamos en el análisis estadístico con software especializado.' },
+          { image: observacionesImg, imageAlt: 'Orientación para levantar observaciones', title: 'Orientación para levantar observaciones', text: '¿Te observaron la tesis? Te explicamos cada observación para que hagas las correcciones con seguridad.' },
           { image: sustentacionImg, imageAlt: 'Asesoría para la sustentación de tesis', title: 'Asesoría para la sustentación de tesis', text: 'Armamos contigo la presentación y ensayamos las preguntas del jurado para que defiendas con seguridad.' },
-          { image: normasImg, imageAlt: 'Normas de redacción con el estilo APA, Vancouver, ISO 690', title: 'Normas de redacción (APA, Vancouver, ISO 690)', text: 'Citas, referencias y formato en APA, Vancouver, ISO 690 o el estilo que te pidan.' },
+          { image: normasImg, imageAlt: 'Normas de citación con el estilo APA, Vancouver, ISO 690', title: 'Normas de citación (APA, Vancouver, ISO 690)', text: 'Te enseñamos a citar y referenciar en APA, Vancouver, ISO 690 o el estilo que te pidan.' },
         ],
       },
       { kind: 'photos' },
@@ -165,7 +165,7 @@ export const servicePages: Record<string, ServicePage> = {
         kind: 'text',
         id: 'empezar',
         title: '¿Estás empezando tu tesis de maestría y no sabes por dónde seguir?',
-        text: ['Este servicio está diseñado para estudiantes de maestría que buscan apoyo integral en la investigación, redacción y sustentación de su tesis. Ya sea que estés iniciando o necesites levantar observaciones, podemos ayudarte.'],
+        text: ['Este servicio está diseñado para estudiantes de maestría que buscan asesoría metodológica para su investigación y orientación para la sustentación de su tesis. Ya sea que estés iniciando o necesites entender las observaciones de tu jurado, te guiamos.'],
       },
       { kind: 'photos' },
       {
@@ -209,7 +209,7 @@ export const servicePages: Record<string, ServicePage> = {
     trust: [{ icon: 'badge', text: 'Asesor con doctorado' }, { icon: 'search', text: 'Investigación avanzada' }, { icon: 'user', text: 'Preparación para la defensa' }],
     introImage: doctoradoIntro,
     introAlt: 'Asesor de tesis doctoral de Científica Consultores',
-    intro: ['En Científica Consultores somos especialistas en brindar ayuda para tesis doctoral a profesionales que buscan completar su trabajo de investigación con excelencia. Sabemos que el proceso de una tesis de doctorado es exigente, por lo que nuestros asesores de tesis doctorales te acompañan en cada etapa, desde la planificación hasta la sustentación.'],
+    intro: ['En Científica Consultores somos especialistas en asesoría metodológica para tesis doctorales, dirigida a profesionales que buscan culminar su investigación con rigor. Sabemos que el proceso de una tesis de doctorado es exigente, por lo que nuestros asesores de tesis doctorales te acompañan en cada etapa, desde la planificación hasta la sustentación.'],
     sections: [
       { kind: 'careers', title: 'Áreas de especialización en asesoría de tesis', intro: careersIntro },
       { kind: 'cta', id: 'inicia', title: '¡Inicia tu proyecto doctoral hoy!', text: 'No postergues tu investigación doctoral. Nuestro equipo de expertos te ayudará.' },
@@ -235,7 +235,7 @@ export const servicePages: Record<string, ServicePage> = {
     path: '/trabajo-de-suficiencia-profesional.html',
     crumb: 'Trabajo de suficiencia profesional',
     title: 'Asesoría de Trabajo de Suficiencia Profesional | Científica',
-    description: 'Asesoría para tu trabajo de suficiencia profesional (TSP): estructura, redacción, Turnitin y observaciones del jurado, según el formato de tu universidad.',
+    description: 'Asesoría para tu trabajo de suficiencia profesional (TSP): estructura, estilo académico, Turnitin y observaciones del jurado, según el formato de tu universidad.',
     h1: 'Asesoría para tu trabajo de suficiencia profesional (TSP)',
     h1Accent: 'suficiencia profesional (TSP)',
     lede: '¿Tienes experiencia laboral de 3 años pero necesitas tu título universitario?',

@@ -29,21 +29,21 @@ export const homeFaq: Faq[] = [
   {
     question: '¿Pueden ayudar a levantar o corregir observaciones de mi tesis?',
     answer:
-      'Sí, nuestros asesores o tutores especializados te apoyan en levantar y corregir observaciones de tu tesis o proyecto de investigación. Te ayudamos a mejorar redacción, análisis y estructura, asegurando que tu trabajo cumpla con los criterios académicos y estándares internacionales.',
+      'Sí, nuestros asesores o tutores especializados te explican cada observación de tu tesis o proyecto de investigación y te orientan para resolverla. Te guiamos en el análisis, la estructura y el estilo académico, asegurando que tu trabajo cumpla con los criterios académicos y estándares internacionales.',
   },
 ];
 
 export const maestriaFaq: Faq[] = [
-  { question: '¿Cuánto tiempo toma hacer una tesis de maestría?', answer: 'Depende del nivel de avance, pero generalmente entre 2 y 6 meses según tu disponibilidad.' },
+  { question: '¿Cuánto dura la asesoría de tesis de maestría?', answer: 'Depende del nivel de avance, pero generalmente entre 2 y 6 meses según tu disponibilidad.' },
   { question: '¿Puedo contratar asesoría solo para una parte de mi tesis?', answer: 'Sí, puedes contratar por capítulos o etapas específicas.' },
   { question: '¿Incluyen revisión con Turnitin?', answer: 'Sí, revisamos la originalidad con Turnitin como parte del servicio completo.' },
-  { question: '¿Pueden ayudarme si mi proyecto de tesis está avanzado?', answer: 'Claro. Si ya has comenzado, podemos ayudarte a corregir, completar o mejorar tu tesis. También te apoyamos con la sustentación y presentación final.' },
+  { question: '¿Pueden ayudarme si mi proyecto de tesis está avanzado?', answer: 'Claro. Si ya empezaste, revisamos tu avance y te orientamos para mejorarlo. También te preparamos para la sustentación y la presentación final.' },
   { question: '¿Puedo recibir asesoría para la sustentación de mi tesis?', answer: 'Sí. Ofrecemos preparación personalizada para tu defensa: estructura del PPT, exposición oral y simulación de preguntas frecuentes.' },
   { question: '¿La asesoría es 100 % online?', answer: 'Sí. Nuestro servicio es completamente online y flexible, ideal para estudiantes en cualquier ciudad del Perú o el extranjero. También contamos con atención presencial previa cita en nuestra oficina ubicada en Calle Los Chasquis 7173, Los Olivos, Lima.' },
 ];
 
 export const doctoradoFaq: Faq[] = [
-  { question: '¿Qué incluye la asesoría de tesis doctoral?', answer: 'Apoyo en la formulación del tema, guía metodológica, revisión de la redacción y preparación para la sustentación.' },
+  { question: '¿Qué incluye la asesoría de tesis doctoral?', answer: 'Apoyo en la formulación del tema, guía metodológica, orientación en el estilo académico y preparación para la sustentación.' },
   { question: '¿Cuál es el costo de la asesoría para una tesis de doctorado?', answer: 'Ofrecemos una cotización gratuita y personalizada según tu campo de estudio y el estado de tu proyecto. Contacta con nosotros para recibir una propuesta sin compromiso.' },
   { question: '¿Pueden ayudarme a elegir el tema de mi tesis?', answer: 'Sí. Te ofrecemos orientación para que encuentres un tema original y relevante para tu campo de estudio.' },
 ];
