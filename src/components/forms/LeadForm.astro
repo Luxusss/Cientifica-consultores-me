@@ -268,7 +268,7 @@ const options = countries.map((c) => ({ value: c.name, name: c.name, code: c.cod
 
   .sent { display: none; justify-items: center; gap: var(--space-2xs); padding-block: var(--space-m); text-align: center; }
   .sent:focus { outline: none; }
-  .lead-form[data-state='sent'] > :not(.sent) { display: none; }
+  .lead-form[data-state='sent'] > :global(:not(.sent)) { display: none; }
   .lead-form[data-state='sent'] > .sent { display: grid; }
   .check { inline-size: 3.5rem; block-size: 3.5rem; margin-block-end: var(--space-2xs); fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
   .check circle { stroke: color-mix(in srgb, var(--color-success) 35%, transparent); }
