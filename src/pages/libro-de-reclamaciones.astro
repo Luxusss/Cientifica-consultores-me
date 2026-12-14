@@ -6,9 +6,11 @@ import Button from '@/components/ui/Button.astro';
 import LegalHero from '@/components/legal/LegalHero.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { site } from '@/config/site';
-import { endpoints, formsubmit } from '@/config/forms';
+import { endpoints, formsubmit, web3forms } from '@/config/forms';
 
 const next = `${site.url}/libro-de-reclamaciones.html?enviado=1`;
+// Con clave de Web3Forms el reclamo se envía al instante sin salir de la página; sin clave sigue por FormSubmit
+const key = web3forms.claimsKey;
 ---
 
 <Base schema={[breadcrumb([{ name: 'Inicio', path: '/' }, { name: 'Libro de reclamaciones', path: '/libro-de-reclamaciones.html' }])]}
@@ -49,7 +51,7 @@ const next = `${site.url}/libro-de-reclamaciones.html?enviado=1`;
     </aside>
 
     <div class="sheet">
-    <form class="form" method="POST" action={formsubmit(endpoints.claims)} enctype="multipart/form-data">
+    <form class="form" method="POST" action={formsubmit(endpoints.claims)} enctype="multipart/form-data" data-claims data-key={key || undefined} data-endpoint={web3forms.endpoint} data-mail={endpoints.claims}>
       <input type="hidden" name="_subject" value="Libro de Reclamaciones - Nuevo registro" />
       <input type="hidden" name="_template" value="table" />
       <input type="hidden" name="_captcha" value="false" />
@@ -91,11 +93,15 @@ const next = `${site.url}/libro-de-reclamaciones.html?enviado=1`;
         </dl>
         <Field label="Detalle del inconveniente" name="detalle" placeholder="Cuéntanos qué pasó: fecha, servicio y el inconveniente. Ej.: El 10 de octubre solicité la revisión de mi capítulo 2 y aún no recibo respuesta." type="textarea" required error="Describe el inconveniente." />
         <Field label="Pedido del consumidor" name="pedido" placeholder="Indica qué solución esperas. Ej.: Que me entreguen la revisión del capítulo 2 en un plazo de 5 días." type="textarea" required error="Indica qué solución solicitas." />
-        <div class="field-file">
-          <label for="lr-adjuntos">Adjuntar archivos (opcional)</label>
-          <input id="lr-adjuntos" type="file" name="attachment" multiple accept="image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,video/*" aria-describedby="lr-adjuntos-ayuda" />
-          <p id="lr-adjuntos-ayuda" class="text-small text-soft">Puedes adjuntar vouchers, estados de cuenta, imágenes u otros documentos para sustentar tu reclamo. Máx. 5 MB por archivo (10 MB total).</p>
-        </div>
+        {key ? (
+          <p class="attach-note"><Icon name="mail" size="1rem" /><span>¿Tienes vouchers, estados de cuenta, imágenes u otros documentos que sustenten tu reclamo? Envíalos a <a href={`mailto:${endpoints.claims}`}>{endpoints.claims}</a> indicando tu DNI.</span></p>
+        ) : (
+          <div class="field-file">
+            <label for="lr-adjuntos">Adjuntar archivos (opcional)</label>
+            <input id="lr-adjuntos" type="file" name="attachment" multiple accept="image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,video/*" aria-describedby="lr-adjuntos-ayuda" />
+            <p id="lr-adjuntos-ayuda" class="text-small text-soft">Puedes adjuntar vouchers, estados de cuenta, imágenes u otros documentos para sustentar tu reclamo. Máx. 5 MB por archivo (10 MB total).</p>
+          </div>
+        )}
       </fieldset>
 
       <p class="legal">La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante el INDECOPI. El proveedor debe dar respuesta al reclamo o queja en un plazo no mayor a quince (15) días hábiles, el cual es improrrogable. La respuesta será brindada mediante comunicación electrónica enviada a la dirección que has consignado. Si deseas que la respuesta te sea enviada a tu domicilio, indícalo en el detalle del reclamo o queja.</p>
@@ -105,15 +111,73 @@ const next = `${site.url}/libro-de-reclamaciones.html?enviado=1`;
         <span>He leído y acepto la <a href="/politica-privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> y los <a href="/terminos-condiciones.html" target="_blank" rel="noopener">Términos y condiciones</a>, y autorizo el uso de mis datos para atender mi reclamo.<span class="req" aria-hidden="true">*</span></span>
       </label>
       <Button type="submit">Enviar reclamo</Button>
+      <p class="claim-error" role="alert" hidden data-claim-error></p>
     </form>
     </div>
   </section>
 </Base>
 
 <script>
-  if (new URLSearchParams(window.location.search).has('enviado')) {
-    const sent = document.querySelector<HTMLElement>('[data-sent]');
-    if (sent) sent.hidden = false;
+  const sent = document.querySelector<HTMLElement>('[data-sent]');
+  if (new URLSearchParams(window.location.search).has('enviado') && sent) sent.hidden = false;
+
+  // Con Web3Forms: envío al instante sin salir de la página
+  const form = document.querySelector<HTMLFormElement>('form[data-claims]');
+  const key = form?.dataset.key;
+  if (form && key) {
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const error = form.querySelector<HTMLElement>('[data-claim-error]')!;
+    const label = button.textContent ?? 'Enviar reclamo';
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      if (String(data.get('_honey') ?? '') !== '') return;
+      const text = (name: string) => String(data.get(name) ?? '').trim();
+      const body = {
+        access_key: key,
+        subject: `Libro de Reclamaciones - ${text('tipo')} de ${text('nombres')} ${text('apellidos')}`,
+        from_name: 'Libro de Reclamaciones - Web Científica Consultores',
+        replyto: text('email'),
+        Tipo: text('tipo'),
+        DNI: text('dni'),
+        Nombres: text('nombres'),
+        Apellidos: text('apellidos'),
+        Correo: text('email'),
+        Teléfono: text('telefono'),
+        Dirección: text('direccion'),
+        'Monto reclamado (S/)': text('monto_reclamado') || '—',
+        'Servicio contratado': text('servicio_descripcion') || '—',
+        'Detalle del inconveniente': text('detalle'),
+        'Pedido del consumidor': text('pedido'),
+        'Acepta políticas': text('acepta_politicas') || 'No',
+        'Fecha de registro': new Date().toLocaleString('es-PE', { timeZone: 'America/Lima' }),
+        botcheck: false,
+      };
+      button.disabled = true;
+      button.textContent = 'Enviando…';
+      error.hidden = true;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 20000);
+      try {
+        const res = await fetch(form.dataset.endpoint!, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(body),
+          signal: ctrl.signal,
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || json.success === false) throw new Error(String(res.status));
+        form.reset();
+        if (sent) { sent.hidden = false; sent.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      } catch {
+        error.textContent = `No pudimos registrar tu reclamo. Inténtalo de nuevo o escríbenos a ${form.dataset.mail}.`;
+        error.hidden = false;
+      } finally {
+        clearTimeout(timer);
+        button.disabled = false;
+        button.textContent = label;
+      }
+    });
   }
 </script>
 
@@ -133,6 +197,11 @@ const next = `${site.url}/libro-de-reclamaciones.html?enviado=1`;
   .how strong { color: var(--navy-700); }
   .sent { display: flex; gap: 0.5em; padding: var(--space-s) var(--space-m); border-radius: var(--radius-card); background-color: rgb(37 211 102 / 0.12); color: #128c4a; font-weight: var(--weight-semibold); }
   .sent[hidden] { display: none; }
+  .attach-note { display: flex; gap: 0.6em; align-items: flex-start; padding: var(--space-s) var(--space-m); border-radius: var(--radius-card); background-color: var(--navy-50); color: var(--ink-600); font-size: var(--step-small); }
+  .attach-note :global(svg) { flex-shrink: 0; margin-block-start: 0.15em; color: var(--orange-500); }
+  .attach-note a { color: var(--navy-700); font-weight: var(--weight-semibold); }
+  .claim-error { color: var(--color-error); font-size: var(--step-small); font-weight: var(--weight-semibold); }
+  .claim-error[hidden] { display: none; }
 
   .sheet { min-inline-size: 0; padding: var(--space-m); border-radius: calc(var(--radius-card) + 0.4rem); background-color: var(--paper-0); box-shadow: 0 30px 60px -40px rgb(20 31 102 / 0.45), inset 0 0 0 1px var(--paper-2); }
   .form { display: grid; gap: var(--space-l); }

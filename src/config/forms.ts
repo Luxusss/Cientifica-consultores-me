@@ -4,6 +4,18 @@ export const endpoints = {
   claims: 'informes@cientificaconsultores.com',
 } as const;
 
+/**
+ * Web3Forms: envía el aviso por correo en ~1 segundo (FormSubmit tarda 1 a 2 minutos).
+ * Las claves se crean gratis en https://web3forms.com con el correo que recibirá los avisos;
+ * son públicas por diseño, así que pueden ir en el código.
+ * Mientras una clave esté vacía, ese formulario sigue usando FormSubmit como antes.
+ */
+export const web3forms = {
+  endpoint: 'https://api.web3forms.com/submit',
+  leadsKey: '', // marketingcientificaconsultores@gmail.com
+  claimsKey: '', // informes@cientificaconsultores.com
+} as const;
+
 export const formsubmit = (email: string, ajax = false) =>
   `https://formsubmit.co/${ajax ? 'ajax/' : ''}${email}`;
 

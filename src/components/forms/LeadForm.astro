@@ -1,7 +1,7 @@
 ---
 import Field from '@/components/ui/Field.astro';
 import Button from '@/components/ui/Button.astro';
-import { countries, endpoints, formsubmit } from '@/config/forms';
+import { countries, endpoints, formsubmit, web3forms } from '@/config/forms';
 import { site } from '@/config/site';
 
 interface Props {
@@ -24,7 +24,8 @@ const options = countries.map((c) => ({ value: c.name, name: c.name, code: c.cod
   action={formsubmit(endpoints.leads)}
   data-lead-form
   data-crm={endpoints.crm}
-  data-mail={formsubmit(endpoints.leads, true)}
+  data-mail={web3forms.leadsKey ? web3forms.endpoint : formsubmit(endpoints.leads, true)}
+  data-mail-key={web3forms.leadsKey || undefined}
   data-codes={JSON.stringify(Object.fromEntries(countries.map((c) => [c.name, c.code])))}
   data-phone={site.phone.display}
   data-reply={site.replyTime}
@@ -173,24 +174,43 @@ const options = countries.map((c) => ({ value: c.name, name: c.name, code: c.cod
           .catch(() => false)
           .finally(() => clearTimeout(timer));
       };
-      const mailInit: RequestInit = { method: 'POST', headers: { Accept: 'application/json' }, body: data, keepalive: true };
+      // Aviso por correo: con Web3Forms (si hay clave) va como JSON; si no, a FormSubmit como antes
+      const key = form.dataset.mailKey;
+      const mailInit: RequestInit = key
+        ? {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              access_key: key,
+              subject: String(data.get('_subject') ?? 'Nuevo contacto desde la web'),
+              from_name: 'Web Científica Consultores',
+              ...(email && { replyto: email }),
+              Nombre: payload.name,
+              WhatsApp: tel ? phone : '—',
+              Correo: email || '—',
+              País: country,
+              Mensaje: String(data.get('mensaje') ?? '').trim() || 'Interesado en asesoría',
+              Página: window.location.pathname,
+              Dispositivo: isTouch() ? 'Móvil' : 'PC',
+              botcheck: false,
+            }),
+            keepalive: true,
+          }
+        : { method: 'POST', headers: { Accept: 'application/json' }, body: data, keepalive: true };
 
       try {
-        // 1. El contacto va primero al CRM, que responde en menos de un segundo
+        // El CRM y el aviso por correo salen al mismo tiempo, así los dos llegan al instante.
+        // Basta con que el CRM lo reciba para confirmar al visitante; si el CRM falla, el correo sirve de respaldo.
+        // (FormSubmit tarda minutos: no se corta su envío, solo se deja de esperarlo a los 45 s)
+        const toMail = within(form.dataset.mail!, mailInit, key ? 15000 : 300000);
+        const mailOrGiveUp = Promise.race([toMail, new Promise<boolean>((r) => setTimeout(() => r(false), 45000))]);
         const toCrm = await within(form.dataset.crm!, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify(payload),
           keepalive: true,
         }, 12000);
-
-        // 2. La copia por correo (FormSubmit) puede tardar varios minutos: si el CRM ya lo recibió,
-        //    se envía en segundo plano sin hacer esperar al visitante; si el CRM falló, se espera al correo
-        if (toCrm) {
-          fetch(form.dataset.mail!, mailInit).catch(() => undefined);
-        } else if (!(await within(form.dataset.mail!, mailInit, 45000))) {
-          throw new Error('sin respuesta');
-        }
+        if (!toCrm && !(await mailOrGiveUp)) throw new Error('sin respuesta');
 
         done();
         window.dataLayer?.push({ event: 'lead_form_submit', form_subject: data.get('_subject'), form_id: `lead_formulario_${document.documentElement.dataset.page}`, cta_page: document.documentElement.dataset.page });
