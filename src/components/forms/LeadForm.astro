@@ -93,7 +93,7 @@ const options = countries.map((c) => ({ value: c.name, name: c.name, code: c.cod
     <svg class="check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-16" /></svg>
     <p class="sent-title">¡Listo, recibimos tus datos!</p>
     <p class="sent-text">Un asesor se comunicará contigo en {site.replyTime}.</p>
-    <button type="button" class="sent-again" data-again>Enviar otra consulta</button>
+    <button type="button" class="sent-close" data-again aria-label="Cerrar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
   </div>
 </form>
 
@@ -121,9 +121,15 @@ const options = countries.map((c) => ({ value: c.name, name: c.name, code: c.cod
       form.dataset.state = 'sent';
       sent.focus();
     };
-    form.querySelector('[data-again]')?.addEventListener('click', () => {
+    const closeSent = () => {
       delete form.dataset.state;
-      form.querySelector<HTMLInputElement>('input[name="nombre"]')?.focus();
+      const first = form.querySelector<HTMLInputElement>('input[name="nombre"]');
+      if (isTouch()) first?.blur();
+      else first?.focus();
+    };
+    form.querySelector('[data-again]')?.addEventListener('click', closeSent);
+    sent.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeSent();
     });
 
     const setStatus = (text: string, tone: 'ok' | 'error' | '') => {
@@ -266,7 +272,7 @@ const options = countries.map((c) => ({ value: c.name, name: c.name, code: c.cod
   .status:empty { display: none; }
   .status[data-tone='error'] { color: var(--color-error); }
 
-  .sent { display: none; justify-items: center; gap: var(--space-2xs); padding-block: var(--space-m); text-align: center; }
+  .sent { position: relative; display: none; justify-items: center; gap: var(--space-2xs); padding-block: var(--space-m); text-align: center; }
   .sent:focus { outline: none; }
   .lead-form[data-state='sent'] > :global(:not(.sent)) { display: none; }
   .lead-form[data-state='sent'] > .sent { display: grid; }
@@ -275,7 +281,13 @@ const options = countries.map((c) => ({ value: c.name, name: c.name, code: c.cod
   .check path { stroke: var(--color-success); }
   .sent-title { font-size: var(--step-title); line-height: var(--leading-head); font-weight: var(--weight-semibold); }
   .sent-text { color: var(--color-text-soft); }
-  .sent-again { margin-block-start: var(--space-xs); padding: var(--space-2xs) var(--space-s); background: none; border: 0; border-radius: var(--radius); color: var(--color-link); font: inherit; font-size: var(--step-small); font-weight: var(--weight-semibold); cursor: pointer; }
+  .sent-close { position: absolute; inset-block-start: calc(var(--space-xs) * -1); inset-inline-end: calc(var(--space-xs) * -1); display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; padding: 0; background: none; border: 0; border-radius: 50%; color: var(--color-text-soft); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-hover) var(--ease-out), color var(--duration-hover) var(--ease-out), transform var(--duration-press) var(--ease-out); }
+  .sent-close svg { inline-size: 1.25rem; block-size: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .sent-close:active { transform: scale(0.92); background-color: color-mix(in srgb, currentColor 12%, transparent); }
+  .sent-close:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) {
+    .sent-close:hover { color: var(--color-text); background-color: color-mix(in srgb, currentColor 8%, transparent); }
+  }
 
   @media (prefers-reduced-motion: no-preference) {
     .lead-form[data-state='sent'] .check circle { stroke-dasharray: 151; animation: draw-ring 600ms var(--ease-out) both; }
