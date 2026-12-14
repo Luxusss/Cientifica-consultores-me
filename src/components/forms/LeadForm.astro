@@ -164,20 +164,33 @@ const options = countries.map((c) => ({ value: c.name, name: c.name, code: c.cod
       button.disabled = true;
       button.textContent = 'Enviando…';
 
+      // Espera una respuesta como máximo `ms`; si no llega, la da por fallida para no dejar al visitante esperando
+      const within = (url: string, init: RequestInit, ms: number) => {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), ms);
+        return fetch(url, { ...init, signal: ctrl.signal })
+          .then((r) => r.ok)
+          .catch(() => false)
+          .finally(() => clearTimeout(timer));
+      };
+      const mailInit: RequestInit = { method: 'POST', headers: { Accept: 'application/json' }, body: data, keepalive: true };
+
       try {
-        await fetch(form.dataset.crm!, {
+        // 1. El contacto va primero al CRM, que responde en menos de un segundo
+        const toCrm = await within(form.dataset.crm!, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify(payload),
           keepalive: true,
-        }).catch(() => undefined);
+        }, 12000);
 
-        const mail = await fetch(form.dataset.mail!, {
-          method: 'POST',
-          headers: { Accept: 'application/json' },
-          body: data,
-        });
-        if (!mail.ok) throw new Error(String(mail.status));
+        // 2. La copia por correo (FormSubmit) puede tardar varios minutos: si el CRM ya lo recibió,
+        //    se envía en segundo plano sin hacer esperar al visitante; si el CRM falló, se espera al correo
+        if (toCrm) {
+          fetch(form.dataset.mail!, mailInit).catch(() => undefined);
+        } else if (!(await within(form.dataset.mail!, mailInit, 45000))) {
+          throw new Error('sin respuesta');
+        }
 
         done();
         window.dataLayer?.push({ event: 'lead_form_submit', form_subject: data.get('_subject'), form_id: `lead_formulario_${document.documentElement.dataset.page}`, cta_page: document.documentElement.dataset.page });
